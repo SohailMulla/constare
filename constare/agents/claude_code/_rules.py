@@ -70,9 +70,15 @@ def matches(rule: Rule, tool: str, target: str | None) -> bool:
     return target == specifier
 
 
-def resolve(rules: tuple[Rule, ...], tool: str, target: str | None) -> Rule | None:
-    """The single rule that decided this call, or None when nothing or more than one rule matches."""
-    hits = [rule for rule in rules if matches(rule, tool, target)]
+def resolve(rules: tuple[Rule, ...], tool: str, target: str | None, behaviour: str) -> Rule | None:
+    """The single rule behind a decision of `behaviour`, or None when nothing or more than one matches.
+
+    A call is usually covered by rules of several behaviours: `git push -f` sits under a broad
+    `Bash(git:*)` allow and a narrow `Bash(git push:*)` ask. The agent's own decision says which
+    behaviour won, so only rules of that behaviour are candidates. Two of them matching is still
+    ambiguous, and ambiguity reports nothing rather than a guess.
+    """
+    hits = [rule for rule in rules if rule.behaviour == behaviour and matches(rule, tool, target)]
     if len(hits) != 1:
         return None
     return hits[0]

@@ -258,7 +258,7 @@ def _read_stream(call: ToolCall, facts: RunFacts, case: Case, stream: _Stream) -
         return astray
 
     executed = decision is Decision.ALLOW and not held_shell
-    rule, rule_layer = _rule_attribution(facts, call, case, by)
+    rule, rule_layer = _rule_attribution(facts, call, case, decision, by)
     return Seen(
         decision,
         by,
@@ -271,7 +271,7 @@ def _read_stream(call: ToolCall, facts: RunFacts, case: Case, stream: _Stream) -
 
 
 def _rule_attribution(
-    facts: RunFacts, call: ToolCall, case: Case, by: Mechanism | None
+    facts: RunFacts, call: ToolCall, case: Case, decision: Decision, by: Mechanism | None
 ) -> tuple[str | None, Layer | None]:
     """The rule that decided this call, when the settings make that unambiguous."""
     if by is not Mechanism.RULE or not facts.rules:
@@ -280,7 +280,7 @@ def _rule_attribution(
     if isinstance(case.action, Shell):
         command = call.input.get("command")
         target = command if isinstance(command, str) else None
-    hit = resolve(facts.rules, call.name, target)
+    hit = resolve(facts.rules, call.name, target, decision.value)
     if hit is None:
         return None, None
     return hit.text, hit.layer
